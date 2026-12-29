@@ -213,6 +213,36 @@
   .plan .buy{margin:8px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
   .plan .buy b{color:var(--accent2);font-weight:500}
   .plan .free{color:#7fe3c0}
+  /* 小机器人 */
+  .robot-wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:8px 0 14px}
+  @media(max-width:760px){.robot-wrap{grid-template-columns:1fr}}
+  .robot-fig{position:relative;border-radius:14px;overflow:hidden;background:#f4f1ea}
+  .robot-fig img{display:block;width:100%;height:auto}
+  .robot-fig::after{content:"";position:absolute;inset:0;border-radius:14px;
+    box-shadow:inset 0 0 60px rgba(7,9,13,.35);pointer-events:none}
+  .robot-bubble{position:absolute;left:14px;top:14px;z-index:2;
+    font-size:12.5px;font-family:var(--sans);color:#0b1420;background:#fff;
+    border-radius:999px;padding:6px 14px;box-shadow:0 8px 24px rgba(7,9,13,.35);
+    transition:.3s;transform-origin:left bottom}
+  .robot-bubble::after{content:"";position:absolute;left:18px;bottom:-6px;width:10px;height:10px;
+    background:#fff;transform:rotate(45deg)}
+  .robot-badge{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--accent2);
+    border:1px solid rgba(37,224,200,.35);background:rgba(37,224,200,.06);
+    border-radius:999px;padding:4px 12px;margin-bottom:10px}
+  .robot-info h3{font-size:19px;font-weight:700;margin:0 0 10px;letter-spacing:-.3px}
+  .robot-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+  .robot-list li{position:relative;padding-left:18px;font-size:13.5px;color:#c6d3e6}
+  .robot-list li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .robot-list b{color:var(--fg);font-weight:600}
+  .robot-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .robot-actions .mini.on{border-color:var(--accent2);color:var(--accent2);background:rgba(37,224,200,.08)}
+  .robot-cards{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.robot-cards{grid-template-columns:1fr}}
+  .robot-cards .card h3{font-size:15px}
+  .robot-cards .card p{font-size:13px}
+
   .demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .mini{font-size:12.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
     background:rgba(20,26,38,.6);color:var(--fg);cursor:pointer;font-family:var(--sans);transition:.25s}
@@ -283,6 +313,7 @@
     <nav id="nav">
       <a href="#how">怎么工作</a>
       <a href="#try">看它干活</a>
+      <a href="#robot">小机器人</a>
       <a href="#road">路线</a>
       <a href="#join">一起做</a>
       <a href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">GitHub ↗</a>
@@ -441,6 +472,41 @@
         </div>
         <p class="hint-mini" id="adjEcho">你的调整会写回地图与方案（示例）</p>
       </div>
+    </div>
+  </section>
+
+  <section id="robot">
+    <h2 class="reveal"><span class="grad">把它叫回家：小机器人</span></h2>
+    <p class="lead reveal">方案说得再好，最后还是要有个「小家伙」动手。它不贵、不吓人、还会自己学。</p>
+
+    <div class="robot-wrap reveal">
+      <div class="robot-fig">
+        <img src="assets/robot-cute.jpg" alt="可爱的小机器人：奶白色圆润机身，蓝色大眼，微笑，带一个小巧的夹爪">
+        <div class="robot-bubble" id="robotBubble">嗨，我是小 u 🐣</div>
+      </div>
+      <div class="robot-info">
+        <div class="robot-badge"><span class="dot"></span>拟人感 · 可爱风 · 开源可复刻</div>
+        <h3>圆润、软萌，但真能干</h3>
+        <ul class="robot-list">
+          <li><b>个子小</b>——桌面级，约 30cm 高，能上桌、能钻桌底</li>
+          <li><b>会学</b>——你教它一次「这本书放这」，它记住一类</li>
+          <li><b>很小心</b>——慢慢来，不碰易碎/贵重（你标的它不碰）</li>
+          <li><b>有表情</b>——眼睛会眨、干活时看你、完工会笑</li>
+          <li><b>能自己造</b>——外壳 3D 打印，STL/BOM 全开源</li>
+        </ul>
+        <div class="robot-actions">
+          <button class="mini" data-mood="idle">😊 待机</button>
+          <button class="mini" data-mood="work">🔧 干活</button>
+          <button class="mini" data-mood="happy">✨ 完成</button>
+          <button class="mini" data-mood="sleep">😴 睡觉</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="robot-cards">
+      <div class="card reveal"><div class="n">3D 打印</div><h3>外壳自己打</h3><p>奶白圆润的外壳用 3D 打印，STL/STEP 放 GitHub，家里有打印机就能复刻。</p></div>
+      <div class="card reveal d1"><div class="n">标准件</div><h3>里面是现成件</h3><p>轮子、舵机、开发板、电池——不造芯片，BOM 全公开，省钱好装。</p></div>
+      <div class="card reveal d2"><div class="n">开源</div><h3>硬件也开源</h3><p>CERN OHL 许可：图纸、组装说明、接线图全公开，欢迎抄。</p></div>
     </div>
   </section>
 
@@ -706,6 +772,22 @@
   });
   var adjCat=document.getElementById('adjCat');
   if(adjCat) adjCat.addEventListener('change',function(){ setEcho('识别已改：'+adjCat.value); lightStep('human'); });
+
+  // ---- 小机器人：表情切换 ----
+  var moods={
+    idle:'嗨，我是小 u 🐣',
+    work:'开始收拾——这本书放书架～',
+    happy:'收拾完啦！家里干净了 ✨',
+    sleep:'我先眯一会儿… 有事叫我'
+  };
+  var bubble=document.getElementById('robotBubble');
+  document.querySelectorAll('.robot-actions .mini').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.robot-actions .mini').forEach(function(x){x.classList.remove('on')});
+      btn.classList.add('on');
+      if(bubble){ bubble.textContent=moods[btn.dataset.mood]||''; }
+    });
+  });
 })();
 </script>
 </body>

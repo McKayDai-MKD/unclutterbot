@@ -31,6 +31,23 @@ unclutterbot 的想法很简单：
 执行层   机器人：移动 + 抓取 + 放置
 ```
 
+## 架构图
+
+**技术架构（分层）**
+
+![技术架构](docs/img/architecture-diagram.png)
+
+**整体技术节点图**
+
+![整体技术节点图](docs/img/node-diagram.png)
+
+**家庭部署与云节点**（左：家里有什么 · 右：云上跑什么，云可关）
+
+![家庭部署与云节点](docs/img/home-deployment-diagram.png)
+
+> 原图（HTML/SVG）：`docs/architecture-diagram.html` · `docs/node-diagram.html` · `docs/home-deployment-diagram.html`
+> 网页版：**https://unclutterbot.com/architecture**
+
 ## 现在在哪一步
 
 | 阶段 | 做什么 | 状态 |

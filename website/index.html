@@ -157,6 +157,25 @@
   .output .m{color:var(--muted)}
   .output .row{opacity:0;transform:translateY(6px);transition:.35s}
   .output .row.on{opacity:1;transform:none}
+  /* 收纳方案区（整行、三列） */
+  .planwrap{margin-top:16px}
+  .plan-head{font-family:var(--mono);font-size:12px;letter-spacing:.4px;color:var(--accent);
+    margin:0 0 10px;animation:fadeUp .45s cubic-bezier(.2,.7,.2,1) both}
+  .plan-head[hidden]{display:none}
+  .plans{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+  @media(max-width:860px){.plans{grid-template-columns:1fr}}
+  /* 收纳方案卡片 */
+  .plan{background:rgba(12,18,28,.7);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    opacity:0;transform:translateY(8px);transition:.45s cubic-bezier(.2,.7,.2,1)}
+  .plan.on{opacity:1;transform:none}
+  .plan .pt{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--fg);margin:0 0 6px}
+  .plan .pt .idx{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-right:8px}
+  .plan ol{margin:0;padding-left:18px}
+  .plan li{font-size:12.5px;color:#c6d3e6;margin:3px 0}
+  .plan li b{color:var(--fg);font-weight:500}
+  .plan .buy{margin:8px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .plan .buy b{color:var(--accent2);font-weight:500}
+  .plan .free{color:#7fe3c0}
   .demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .mini{font-size:12.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
     background:rgba(20,26,38,.6);color:var(--fg);cursor:pointer;font-family:var(--sans);transition:.25s}
@@ -210,6 +229,7 @@
   @keyframes scan{0%{transform:translateY(-100%)}55%{transform:translateY(240%)}100%{transform:translateY(240%)}}
   @keyframes beam{0%{top:0}50%{top:100%}100%{top:0}}
   @keyframes flowDot{0%{opacity:0;left:-10px;top:50%}10%{opacity:1}90%{opacity:1}100%{opacity:0;left:100%;top:50%}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     .reveal{opacity:1;transform:none}
@@ -310,6 +330,10 @@
           <button class="mini" id="btnReset" disabled>重置</button>
         </div>
       </div>
+    </div>
+    <div class="planwrap">
+      <div class="plan-head" id="planHead" hidden>③ 三套收纳方案（挑一套，购买只是其中一步）</div>
+      <div class="plans" id="plans"></div>
     </div>
   </section>
 
@@ -437,16 +461,67 @@
     {t:'out', text:'<span class="t">共 8 个物体，6 类</span>', delay:520},
     {t:'out', text:'  potted plant <span class="m">×2</span>   book <span class="m">×2</span>', delay:700},
     {t:'out', text:'  couch <span class="m">×1</span>        cup <span class="m">×1</span>', delay:860},
-    {t:'out', text:'  dining table <span class="m">×1</span>   vase <span class="m">×1</span>', delay:1020},
-    {t:'out', text:'<span class="k">→</span> 整理方案：', delay:1300},
-    {t:'out', text:'  · 书 → 书架（近 30 天没翻的）', delay:1460},
-    {t:'out', text:'  · 玩具 → 玩具箱', delay:1600},
-    {t:'out', text:'<span class="k">✔</span> 建议买：桌面收纳盒 33×22×18', delay:1780}
+    {t:'out', text:'  dining table <span class="m">×1</span>   vase <span class="m">×1</span>', delay:1020}
   ];
+
+  // 三套收纳方案（购买只是其中一步）
+  var plans=[
+    {
+      name:'方案 A · 按“用得上”分',
+      steps:[
+        '<b>书</b> → 书架（近 30 天没翻的放上层）',
+        '<b>玩具</b> → 玩具箱，按大小分层',
+        '<b>遥控器</b> → 茶几抽屉，别散在沙发上',
+        '<b>盆栽</b> → 窗边固定位置'
+      ],
+      buy:'🛒 后补：桌面收纳盒 33×22×18（放玩具/杂物）',
+      cost:'¥0 起步 · 买一次约 ¥39'
+    },
+    {
+      name:'方案 B · 按“动线”分（先不买）',
+      steps:[
+        '<b>沙发周围</b>只留 1 个遥控器 + 1 本在看的书',
+        '书 → 书架第二层（伸手可得）',
+        '玩具 → 沙发旁的箱子（孩子自己拿）',
+        '其余 → 先清走，过期再处理'
+      ],
+      buy:'🛒 先不买，等一周看还乱不乱',
+      cost:'¥0 · 纯整理'
+    },
+    {
+      name:'方案 C · 按“孩子”分',
+      steps:[
+        '<b>玩具</b> → 矮柜 + 分格盒（孩子能自己收）',
+        '<b>书</b> → 书桌旁矮书架（按年龄分排）',
+        '<b>遥控器</b> → 床头小盒，别放孩子够不到',
+        '<b>花盆</b> → 门口，看天气移动'
+      ],
+      buy:'🛒 后补：儿童分格收纳盒 2 个（¥49/个）',
+      cost:'¥0 起步 · 买一次约 ¥98'
+    }
+  ];
+
+  function renderPlans(){
+    var host=document.getElementById('plans');
+    if(!host) return;
+    host.innerHTML='';
+    plans.forEach(function(p,i){
+      var d=document.createElement('div');
+      d.className='plan';
+      var steps=p.steps.map(function(s){ return '<li>'+s+'</li>'; }).join('');
+      d.innerHTML='<p class="pt"><span class="idx">'+String.fromCharCode(65+i)+'</span>'+p.name+
+        '</p><ol>'+steps+'</ol>'+
+        '<p class="buy">'+p.buy+'</p>'+
+        '<p class="buy free">'+p.cost+'</p>';
+      host.appendChild(d);
+      setTimeout(function(){ d.classList.add('on'); }, 260*i);
+    });
+  }
 
   function run(){
     if(running) return; running=true; btn.disabled=true; reset.disabled=false;
     clearBoxes(); out.innerHTML='';
+    document.getElementById('plans').innerHTML='';
     box.classList.remove('done'); box.classList.add('running');
     setTimeout(function(){ box.classList.remove('running'); box.classList.add('done'); addBoxes(); },1100);
     lines.forEach(function(l){
@@ -457,11 +532,18 @@
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.classList.add('on'); }); });
       }, 300+l.delay);
     });
+    // 方案在识别之后出现
+    setTimeout(function(){
+      document.getElementById('planHead').hidden=false;
+      renderPlans();
+    }, 300+1200);
   }
   function doReset(){
     running=false; btn.disabled=false; reset.disabled=true;
     clearBoxes(); out.innerHTML='<div class="row m on">等待扫描…</div>';
     box.classList.remove('running','done');
+    document.getElementById('plans').innerHTML='';
+    document.getElementById('planHead').hidden=true;
   }
   btn.addEventListener('click',run);
   reset.addEventListener('click',doReset);

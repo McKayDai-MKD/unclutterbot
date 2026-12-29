@@ -30,3 +30,8 @@ Thumbs.db
 build/
 out/
 *.log
+
+# demo 产物
+*.pt
+examples/**/out.jpg
+examples/**/items.json

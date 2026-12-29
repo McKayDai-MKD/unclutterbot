@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unclutterbot · 收纳侠 —— 让家自己收起来</title>
+<meta name="description" content="拍一段视频，认出每个东西，给出整理方案，再让小机器人替你收。全开源的家用收纳系统。">
+<style>
+  :root{--bg:#fff;--fg:#17181c;--muted:#6b7280;--line:#e5e8ee;--card:#f7f9fc;--accent:#2563eb;--accent-bg:#eff5ff}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#131518;--fg:#e8eaed;--muted:#9aa1ad;--line:#3a3f4a;--card:#1c2027;--accent:#7aa7ff;--accent-bg:#1a2636}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;padding:0;background:var(--bg);color:var(--fg);
+       font-family:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header{padding:26px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .brand{font-size:17px;font-weight:600;letter-spacing:-.2px}
+  .brand span{color:var(--accent)}
+  nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:16px}
+  nav a:hover{color:var(--accent)}
+  h1{font-size:30px;line-height:1.3;font-weight:600;margin:38px 0 12px;letter-spacing:-.5px}
+  h1 em{color:var(--accent);font-style:normal}
+  .sub{color:var(--muted);font-size:16px;margin:0 0 26px;max-width:640px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 44px}
+  .btn{display:inline-block;padding:10px 20px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.ghost{border:1px solid var(--line);color:var(--fg);background:var(--card)}
+  h2{font-size:19px;font-weight:600;margin:46px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card .n{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px}
+  .card h3{font-size:15px;font-weight:600;margin:6px 0 6px}
+  .card p{font-size:13.5px;color:var(--muted);margin:0}
+  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
+        font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:2;overflow-x:auto;white-space:nowrap}
+  .flow b{color:var(--accent);font-weight:500}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
+  .steps li{position:relative;padding:10px 0 10px 42px;border-bottom:1px solid var(--line);font-size:14.5px}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;
+    width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);
+    font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .note{border-left:3px solid var(--accent);background:var(--accent-bg);padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;margin:22px 0}
+  .warn{border-left:3px solid #d97706;background:#fff7ed;padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;margin:22px 0}
+  @media (prefers-color-scheme:dark){.warn{background:#2a2314;border-color:#fbbf24}}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--card);padding:1px 6px;border:1px solid var(--line);border-radius:4px}
+  footer{margin-top:60px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--accent)}
+  @media (max-width:520px){h1{font-size:24px}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">unclutter<span>bot</span> · 收纳侠</div>
+    <nav>
+      <a href="#how">怎么工作</a>
+      <a href="#road">路线</a>
+      <a href="#join">一起做</a>
+      <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a>
+    </nav>
+  </header>
+
+  <h1>家里乱了，不知道从哪下手？<br><em>先给你方案，再让机器人替你收。</em></h1>
+  <p class="sub">拍一段 20–60 秒的视频，认出每个东西，告诉你「今天做什么、要买什么」，然后由小机器人把它们归位。</p>
+
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot">去 GitHub 看看</a>
+    <a class="btn ghost" href="#join">我想参与</a>
+  </div>
+
+  <h2 id="how">它怎么工作</h2>
+  <p class="lead">四层，从「看见」到「收好」。</p>
+  <div class="flow">
+    ① 感知 &nbsp; 机器人建图 + 手机拍视频 + 摄像头识别<br>
+    ② 空间 &nbsp; 房间地图 + 每个物体的位置 / 尺寸 / 类别<br>
+    ③ 决策 &nbsp; 大模型：整理方案 + 建议买什么<br>
+    ④ 执行 &nbsp; 机器人：移动 + 抓取 + 放置
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <div class="n">看得见</div>
+      <h3>机器人扫一遍，建出空间地图</h3>
+      <p>激光/深度相机建图，知道房间长什么样、东西大概在哪。</p>
+    </div>
+    <div class="card">
+      <div class="n">说得清</div>
+      <h3>手机补拍细节，认出是什么</h3>
+      <p>机器人够不到的地方，人拍一下；自动对到地图上。</p>
+    </div>
+    <div class="card">
+      <div class="n">给方案</div>
+      <h3>分步骤告诉你做什么、买什么</h3>
+      <p>「不用买的」和「要买的」分开列，还能直接下单。</p>
+    </div>
+    <div class="card">
+      <div class="n">有人收</div>
+      <h3>机器人真的把东西归位</h3>
+      <p>先教它一次，它记住；之后同类物品它自己收。</p>
+    </div>
+  </div>
+
+  <h2 id="road">现在在哪一步</h2>
+  <p class="lead">说实话：最难的是「抓取」。我们先做「顾问」，再用它养「机器人」。</p>
+  <ol class="steps">
+    <li><b>P0 · 顾问</b>：拍视频 → 识别 → 出整理方案 <span style="color:var(--accent)">← 正在做</span></li>
+    <li>P1 · 融合：地图 + 手机拍摄自动对齐</li>
+    <li>P2 · 方案变「可执行动作」</li>
+    <li>P3 · 机器人移动 + 抓取 + 放置（先固定工位）</li>
+    <li>P4 · 全屋 / 日常自动整理</li>
+  </ol>
+
+  <div class="warn">
+    <b>不做的承诺：</b>不吹「全自动、零学习成本」。<b>先要「人教机器」，不是「机器自己就会」。</b>
+  </div>
+
+  <h2 id="join">一起做</h2>
+  <p class="lead">这个项目<b>全部开源</b>（代码 MIT / 硬件 CERN OHL / 文档 CC-BY-SA）。欢迎 fork、欢迎抄、欢迎改。</p>
+  <div class="grid">
+    <div class="card">
+      <div class="n">想动手</div>
+      <h3>做第一个 demo</h3>
+      <p>「拍视频 → 出方案」的软件，现在就能参与。</p>
+    </div>
+    <div class="card">
+      <div class="n">懂硬件</div>
+      <h3>机器人底盘 / 感知 / 抓取</h3>
+      <p>建图、抓取是最难也最值钱的部分。</p>
+    </div>
+    <div class="card">
+      <div class="n">懂整理</div>
+      <h3>把「收纳」讲清楚</h3>
+      <p>整理的方法，是这个系统的「知识库」。</p>
+    </div>
+    <div class="card">
+      <div class="n">只是想</div>
+      <h3>提个需求</h3>
+      <p>开 issue 说「我家最乱的是这里」，就是贡献。</p>
+    </div>
+  </div>
+
+  <div class="cta" style="margin-top:26px">
+    <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot/issues">开一个 issue</a>
+    <a class="btn ghost" href="https://github.com/McKayDai-MKD/unclutterbot">fork 仓库</a>
+  </div>
+
+  <footer>
+    <div>unclutterbot · 收纳侠 —— 全开源的家用收纳系统</div>
+    <div style="margin-top:8px">
+      <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a> ·
+      <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/ROADMAP.md">Roadmap</a> ·
+      <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/CONTRIBUTING.md">贡献指南</a> ·
+      <a href="https://unclutterbot.com">unclutterbot.com</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

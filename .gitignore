@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# 数据/模型（大文件，不放仓库）
+*.onnx
+*.pt
+*.pth
+models/
+data/
+datasets/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 构建产物
+build/
+out/
+*.log

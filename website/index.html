@@ -243,6 +243,38 @@
   .robot-cards .card h3{font-size:15px}
   .robot-cards .card p{font-size:13px}
 
+  /* 一群小机器人 */
+  .swarm-wrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:8px 0 14px}
+  .swarm-top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .swarm-pick{display:flex;gap:8px;flex-wrap:wrap}
+  .swarm-pick .mini.on{border-color:var(--accent2);color:var(--accent2);background:rgba(37,224,200,.08)}
+  .swarm-stage{position:relative;border:1px solid var(--line);border-radius:12px;background:
+      radial-gradient(120% 100% at 20% 0%,rgba(76,157,255,.10),transparent 60%),#0a0e14;
+    min-height:170px;padding:14px;overflow:hidden;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+  .bot{position:relative;width:64px;text-align:center;animation:popIn .35s cubic-bezier(.2,.9,.3,1.4) both}
+  .bot .body{width:50px;height:44px;margin:0 auto;border-radius:14px;background:linear-gradient(160deg,#f3efe6,#d9d3c3);
+    box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative}
+  .bot .eye{position:absolute;top:14px;width:9px;height:9px;border-radius:50%;background:#25e0c8;
+    box-shadow:0 0 10px #25e0c8;animation:blink 2.4s infinite}
+  .bot .eye.l{left:11px}.bot .eye.r{right:11px}
+  .bot .wheel{position:absolute;bottom:-6px;width:14px;height:14px;border-radius:50%;background:#3a3f4a;border:2px solid #5b6472}
+  .bot .wheel.l{left:6px}.bot .wheel.r{right:6px}
+  .bot .lbl{font-family:var(--mono);font-size:9.5px;color:#8b95a7;margin-top:10px;display:inline-block}
+  .bot.working .body{animation:bob .7s ease-in-out infinite}
+  .bot.working .lbl{color:var(--accent2)}
+  .bot .task{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:10px;white-space:nowrap;
+    color:#c6d3e6;background:rgba(7,9,13,.8);border:1px solid var(--line);border-radius:6px;padding:1px 6px;opacity:0;transition:.3s}
+  .bot.working .task{opacity:1}
+  .swarm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  @media(max-width:640px){.swarm-stats{grid-template-columns:1fr}}
+  .ss{background:rgba(12,18,28,.7);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .ss b{display:block;font-family:var(--mono);font-size:22px;font-weight:700;
+    background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .ss small{color:var(--muted);font-size:11.5px}
+  @keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+  @keyframes blink{0%,45%,55%,100%{transform:scaleY(1)}50%{transform:scaleY(.15)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
   .demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .mini{font-size:12.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
     background:rgba(20,26,38,.6);color:var(--fg);cursor:pointer;font-family:var(--sans);transition:.25s}
@@ -314,6 +346,7 @@
       <a href="#how">怎么工作</a>
       <a href="#try">看它干活</a>
       <a href="#robot">小机器人</a>
+      <a href="#swarm">多台协作</a>
       <a href="#road">路线</a>
       <a href="#join">一起做</a>
       <a href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">GitHub ↗</a>
@@ -507,6 +540,37 @@
       <div class="card reveal"><div class="n">3D 打印</div><h3>外壳自己打</h3><p>奶白圆润的外壳用 3D 打印，STL/STEP 放 GitHub，家里有打印机就能复刻。</p></div>
       <div class="card reveal d1"><div class="n">标准件</div><h3>里面是现成件</h3><p>轮子、舵机、开发板、电池——不造芯片，BOM 全公开，省钱好装。</p></div>
       <div class="card reveal d2"><div class="n">开源</div><h3>硬件也开源</h3><p>CERN OHL 许可：图纸、组装说明、接线图全公开，欢迎抄。</p></div>
+    </div>
+  </section>
+
+  <section id="swarm">
+    <h2 class="reveal"><span class="grad">一群小机器人，快 N 倍</span></h2>
+    <p class="lead reveal">1 台慢慢来；多叫几台，<b>分工、并行、互不打架</b>，一起把屋里收完。</p>
+
+    <div class="swarm-wrap reveal">
+      <div class="swarm-top">
+        <div class="swarm-pick" id="swarmPick">
+          <button class="mini on" data-n="1">1 台</button>
+          <button class="mini" data-n="2">2 台</button>
+          <button class="mini" data-n="4">4 台</button>
+          <button class="mini" data-n="8">8 台</button>
+        </div>
+        <div class="hint-mini" style="margin:0">← 点一下，看它们怎么分工</div>
+      </div>
+
+      <div class="swarm-stage" id="swarmStage"></div>
+
+      <div class="swarm-stats">
+        <div class="ss"><b id="swarmTime">60 min</b><small id="swarmTimeCap">预计收拾完（1 台）</small></div>
+        <div class="ss"><b id="swarmSpeed">1×</b><small>相对加速</small></div>
+        <div class="ss"><b id="swarmItems">20 件</b><small>本次要收的物件</small></div>
+      </div>
+    </div>
+
+    <div class="robot-cards">
+      <div class="card reveal"><div class="n">分工</div><h3>各管一片</h3><p>按房间/按类别分派：一个收客厅、一个收儿童房、一个管玩具，不重复跑。</p></div>
+      <div class="card reveal d1"><div class="n">调度</div><h3>谁先谁后</h3><p>系统排好顺序：先把挡路的收走，再收柜子里的；不用你指挥。</p></div>
+      <div class="card reveal d2"><div class="n">不打架</div><h3>互相避让</h3><p>共享一张地图：一台在走，另一台绕开；撞了也会自己让。</p></div>
     </div>
   </section>
 
@@ -788,6 +852,56 @@
       if(bubble){ bubble.textContent=moods[btn.dataset.mood]||''; }
     });
   });
+
+  // ---- 一群小机器人：分工 + 加速 ----
+  var STRENGTHS={
+    '收客厅':'客厅散落的 8 件',
+    '收儿童房':'儿童房 6 件',
+    '收玩具':'玩具 4 件',
+    '收书本':'书本 3 件',
+    '收遥控器':'遥控器 2 件',
+    '收衣柜':'衣柜 2 件'
+  };
+  var TASKS=['收客厅','收儿童房','收玩具','收书本','收遥控器','收衣柜'];
+  var ITEMS=20, BASE_MIN=60;
+
+  var stage=document.getElementById('swarmStage');
+  var timeEl=document.getElementById('swarmTime');
+  var speedEl=document.getElementById('swarmSpeed');
+  var itemsEl=document.getElementById('swarmItems');
+  var pick=document.getElementById('swarmPick');
+
+  function renderSwarm(n){
+    if(!stage) return;
+    stage.innerHTML='';
+    for(var i=0;i<n;i++){
+      var task=TASKS[i%TASKS.length];
+      var el=document.createElement('div');
+      el.className='bot working';
+      el.style.animationDelay=(i*60)+'ms';
+      el.innerHTML='<div class="task">'+task+'</div>'+
+        '<div class="body"><i class="eye l"></i><i class="eye r"></i>'+
+        '<span class="wheel l"></span><span class="wheel r"></span></div>'+
+        '<span class="lbl">小·'+(i+1)+'</span>';
+      stage.appendChild(el);
+    }
+    // 加速：理想线性，但多台有协作开销 → 取 n/(1+0.08n)，封顶 ~6×
+    var eff = n<=1 ? 1 : n/(1+0.08*n);   // 1 台=基准；多台有协作开销
+    var mins=Math.max(3,Math.round(BASE_MIN/eff));
+    var speed=(BASE_MIN/mins);
+    if(timeEl) timeEl.textContent=mins+' min';
+    var cap=document.getElementById('swarmTimeCap'); if(cap) cap.textContent='预计收拾完（'+n+' 台）';
+    if(speedEl) speedEl.textContent=speed.toFixed(1)+'×';
+    if(itemsEl) itemsEl.textContent=ITEMS+' 件';
+  }
+  pick.addEventListener('click',function(e){
+    var b=e.target.closest('.mini');
+    if(!b) return;
+    pick.querySelectorAll('.mini').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    renderSwarm(parseInt(b.dataset.n,10));
+  });
+  renderSwarm(1);
 })();
 </script>
 </body>

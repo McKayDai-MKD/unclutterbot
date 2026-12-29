@@ -115,6 +115,9 @@ unclutterbot/
 - 🗺 路线图：ROADMAP.md
 - 🤝 贡献：CONTRIBUTING.md
 - 📖 架构：docs/architecture.md
+- 🧭 技术架构图：docs/architecture-diagram.html
+- 🕸 整体技术节点图：docs/node-diagram.html
+- 🏠 家庭部署与云节点图：docs/home-deployment-diagram.html
 - 🧠 用户故事（30 条）：docs/user-stories.md
 - 🤖 机器人硬件（3D 打印 + 标准件）：robot/hardware/
 - 🦾 抓取（最难一环）：robot/manipulation/

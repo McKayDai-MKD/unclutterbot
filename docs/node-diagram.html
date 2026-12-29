@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unclutterbot · 整体技术节点图</title>
+<style>
+  :root{--bg:#0b0f16;--fg:#e9edf5;--muted:#8b95a7;--line:rgba(140,170,220,.16);--accent:#4c9dff;--accent2:#25e0c8;--accent3:#9d7bff}
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:19px;font-weight:600;margin:0 0 4px}
+  .lead{color:var(--muted);font-size:13px;margin:0 0 18px}
+  svg{width:100%;height:auto;display:block;margin:10px 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend b{font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>unclutterbot · 整体技术节点图</h1>
+  <p class="lead">每个方框 = 一个技术节点；蓝 = 软件/数据，青 = 人 + 执行，灰 = 基础/协议。</p>
+
+  <svg viewBox="0 0 680 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="unclutterbot 整体技术节点图">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+
+    <g font-family="ui-sans-serif,system-ui,'Microsoft YaHei',sans-serif">
+      <!-- row1 inputs -->
+      <rect x="20" y="24" width="150" height="52" rx="9" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="95" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">手机 App 拍摄</text>
+      <text x="95" y="62" text-anchor="middle" font-size="10.5" fill="#8b95a7">视频 / 锚点</text>
+
+      <rect x="190" y="24" width="150" height="52" rx="9" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="265" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">深度相机</text>
+      <text x="265" y="62" text-anchor="middle" font-size="10.5" fill="#8b95a7">Orbbec 一类</text>
+
+      <rect x="360" y="24" width="150" height="52" rx="9" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="435" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">激光雷达 / IMU</text>
+      <text x="435" y="62" text-anchor="middle" font-size="10.5" fill="#8b95a7">建图 / 定位</text>
+
+      <rect x="530" y="24" width="130" height="52" rx="9" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="595" y="44" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">轮速编码器</text>
+      <text x="595" y="62" text-anchor="middle" font-size="10.5" fill="#8b95a7">差速轮</text>
+
+      <!-- row2 -->
+      <line x1="95" y1="76" x2="95" y2="106" stroke="#4c9dff" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="265" y1="76" x2="265" y2="106" stroke="#4c9dff" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <rect x="20" y="106" width="200" height="62" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="120" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">识别 · YOLOv8n</text>
+      <text x="120" y="149" text-anchor="middle" font-size="10.5" fill="#8b95a7">类别 + 置信度 + 框</text>
+
+      <rect x="240" y="106" width="200" height="62" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="340" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">3D 定位</text>
+      <text x="340" y="149" text-anchor="middle" font-size="10.5" fill="#8b95a7">深度/多视角 → 位置尺寸</text>
+
+      <rect x="460" y="106" width="200" height="62" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="560" y="129" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">世界模型</text>
+      <text x="560" y="149" text-anchor="middle" font-size="10.5" fill="#8b95a7">房间地图 + 物体 3D</text>
+
+      <line x1="220" y1="137" x2="240" y2="137" stroke="#4c9dff" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="440" y1="137" x2="460" y2="137" stroke="#4c9dff" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <!-- row3 -->
+      <line x1="560" y1="168" x2="560" y2="196" stroke="#4c9dff" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <rect x="20" y="196" width="200" height="62" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="120" y="219" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">方案 · LLM</text>
+      <text x="120" y="239" text-anchor="middle" font-size="10.5" fill="#8b95a7">3 套 · 可执行序列</text>
+
+      <rect x="240" y="196" width="200" height="62" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="340" y="219" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">收纳知识库</text>
+      <text x="340" y="239" text-anchor="middle" font-size="10.5" fill="#8b95a7">约束方案</text>
+
+      <rect x="460" y="196" width="200" height="62" rx="10" fill="#10231f" stroke="#25e0c8" stroke-width="1.2"/>
+      <text x="560" y="219" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">人（App）</text>
+      <text x="560" y="239" text-anchor="middle" font-size="10.5" fill="#8b95a7">确认 / 改</text>
+
+      <line x1="220" y1="227" x2="240" y2="227" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="440" y1="227" x2="460" y2="227" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <!-- row4 -->
+      <rect x="20" y="276" width="200" height="66" rx="10" fill="#10231f" stroke="#25e0c8" stroke-width="1.2"/>
+      <text x="120" y="299" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">树莓派 · ROS2</text>
+      <text x="120" y="319" text-anchor="middle" font-size="10.5" fill="#8b95a7">SLAM · Nav2 · 调度</text>
+
+      <rect x="240" y="276" width="200" height="66" rx="10" fill="#10231f" stroke="#25e0c8" stroke-width="1.2"/>
+      <text x="340" y="299" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">ESP32-S3</text>
+      <text x="340" y="319" text-anchor="middle" font-size="10.5" fill="#8b95a7">电机 · 舵机 · 实时</text>
+
+      <rect x="460" y="276" width="200" height="66" rx="10" fill="#10231f" stroke="#25e0c8" stroke-width="1.2"/>
+      <text x="560" y="299" text-anchor="middle" font-size="12.5" font-weight="600" fill="#e9edf5">舵机臂 + 柔性夹爪</text>
+      <text x="560" y="319" text-anchor="middle" font-size="10.5" fill="#8b95a7">抓取 / 放置</text>
+
+      <line x1="120" y1="258" x2="120" y2="276" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="220" y1="309" x2="240" y2="309" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="440" y1="309" x2="460" y2="309" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <!-- row5 -->
+      <rect x="20" y="366" width="640" height="66" rx="10" fill="#141c2a" stroke="#4c9dff" stroke-width="1.2"/>
+      <text x="40" y="392" font-size="12.5" font-weight="600" fill="#e9edf5">多机协作 · 2 → 8 台</text>
+      <text x="40" y="414" font-size="10.5" fill="#8b95a7">共享地图 · 任务分配（按房间/类别） · 避让 · 集中式调度 · 1台60min→8台12min</text>
+
+      <line x1="560" y1="342" x2="560" y2="366" stroke="#25e0c8" stroke-width="1.6" marker-end="url(#ah)"/>
+
+      <!-- row6 -->
+      <rect x="20" y="452" width="310" height="52" rx="10" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="175" y="473" text-anchor="middle" font-size="12" font-weight="600" fill="#e9edf5">硬件基础</text>
+      <text x="175" y="492" text-anchor="middle" font-size="10.5" fill="#8b95a7">3D 打印外壳 · 标准件 · 电池 · CERN OHL</text>
+
+      <rect x="350" y="452" width="310" height="52" rx="10" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="505" y="473" text-anchor="middle" font-size="12" font-weight="600" fill="#e9edf5">通信与安全</text>
+      <text x="505" y="492" text-anchor="middle" font-size="10.5" fill="#8b95a7">micro-ROS/串口 · 低置信待确认 · 急停</text>
+
+      <rect x="20" y="528" width="640" height="52" rx="10" fill="#141c2a" stroke="#3a3f4a"/>
+      <text x="40" y="549" font-size="12" font-weight="600" fill="#e9edf5">状态</text>
+      <text x="88" y="549" font-size="10.5" fill="#8b95a7">① 识别已跑通 · ②③④ 设计已定 · ⑤ 硬件方案已写 · ⑥ 多机规划中</text>
+    </g>
+  </svg>
+
+  <div class="legend">
+    <span><b style="color:#4c9dff">■</b> 软件 / 数据层</span>
+    <span><b style="color:#25e0c8">■</b> 人 + 执行</span>
+    <span><b style="color:#3a3f4a">■</b> 基础 / 协议</span>
+  </div>
+</div>
+</body>
+</html>

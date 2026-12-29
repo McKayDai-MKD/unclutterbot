@@ -111,8 +111,11 @@ unclutterbot/
 ## 链接
 
 - 🌐 网站：**https://unclutterbot.com**（独立站 · 演示 / 路线 / 参与入口）
+- 🧩 **解决方案（倒推）**：docs/solution.md
 - 🗺 路线图：ROADMAP.md
 - 🤝 贡献：CONTRIBUTING.md
 - 📖 架构：docs/architecture.md
-- 📋 用户故事（30 条）：docs/user-stories.md
+- 🧠 用户故事（30 条）：docs/user-stories.md
+- 🤖 机器人硬件（3D 打印 + 标准件）：robot/hardware/
+- 🦾 抓取（最难一环）：robot/manipulation/
 - 🧪 能跑的 demo：[examples/01-detect](examples/01-detect/)

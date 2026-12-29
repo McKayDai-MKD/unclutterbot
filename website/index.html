@@ -5,163 +5,468 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>unclutterbot · 收纳侠 —— 让家自己收起来</title>
 <meta name="description" content="拍一段视频，认出每个东西，给出整理方案，再让小机器人替你收。全开源的家用收纳系统。">
+<meta name="theme-color" content="#07090d">
 <style>
-  :root{--bg:#fff;--fg:#17181c;--muted:#6b7280;--line:#e5e8ee;--card:#f7f9fc;--accent:#2563eb;--accent-bg:#eff5ff}
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#131518;--fg:#e8eaed;--muted:#9aa1ad;--line:#3a3f4a;--card:#1c2027;--accent:#7aa7ff;--accent-bg:#1a2636}
+  :root{
+    --bg:#07090d; --bg2:#0b0f16; --fg:#e9edf5; --muted:#8b95a7;
+    --line:rgba(140,170,220,.16); --card:rgba(20,26,38,.66);
+    --accent:#4c9dff; --accent2:#25e0c8; --accent3:#9d7bff;
+    --glow:rgba(76,157,255,.35);
+    --mono:ui-monospace,Consolas,"SF Mono",monospace;
+    --sans:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;padding:0;background:var(--bg);color:var(--fg);
-       font-family:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75}
-  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
-  header{padding:26px 0 8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-  .brand{font-size:17px;font-weight:600;letter-spacing:-.2px}
-  .brand span{color:var(--accent)}
-  nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:16px}
-  nav a:hover{color:var(--accent)}
-  h1{font-size:30px;line-height:1.3;font-weight:600;margin:38px 0 12px;letter-spacing:-.5px}
-  h1 em{color:var(--accent);font-style:normal}
-  .sub{color:var(--muted);font-size:16px;margin:0 0 26px;max-width:640px}
-  .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 44px}
-  .btn{display:inline-block;padding:10px 20px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:500}
-  .btn.primary{background:var(--accent);color:#fff}
-  .btn.ghost{border:1px solid var(--line);color:var(--fg);background:var(--card)}
-  h2{font-size:19px;font-weight:600;margin:46px 0 6px}
-  .lead{color:var(--muted);font-size:14px;margin:0 0 18px}
-  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  .card .n{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px}
-  .card h3{font-size:15px;font-weight:600;margin:6px 0 6px}
-  .card p{font-size:13.5px;color:var(--muted);margin:0}
-  .flow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;
-        font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:2;overflow-x:auto;white-space:nowrap}
-  .flow b{color:var(--accent);font-weight:500}
-  .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
-  .steps li{position:relative;padding:10px 0 10px 42px;border-bottom:1px solid var(--line);font-size:14.5px}
-  .steps li:last-child{border-bottom:none}
-  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;
-    width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);
-    font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
-  .note{border-left:3px solid var(--accent);background:var(--accent-bg);padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;margin:22px 0}
-  .warn{border-left:3px solid #d97706;background:#fff7ed;padding:12px 16px;border-radius:0 10px 10px 0;font-size:14px;margin:22px 0}
-  @media (prefers-color-scheme:dark){.warn{background:#2a2314;border-color:#fbbf24}}
-  code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;background:var(--card);padding:1px 6px;border:1px solid var(--line);border-radius:4px}
-  footer{margin-top:60px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-  footer a{color:var(--muted);text-decoration:none}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+       font-size:15px;line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  /* 背景网格 + 光晕 */
+  .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bgfx::before{content:"";position:absolute;inset:-20%;
+    background:
+      radial-gradient(60% 50% at 15% 0%,rgba(76,157,255,.16),transparent 60%),
+      radial-gradient(50% 45% at 85% 10%,rgba(157,123,255,.13),transparent 60%),
+      radial-gradient(55% 50% at 50% 110%,rgba(37,224,200,.10),transparent 60%)}
+  .bgfx::after{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(140,170,220,.055) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(140,170,220,.055) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(80% 60% at 50% 0%,#000 30%,transparent 90%);
+    -webkit-mask-image:radial-gradient(80% 60% at 50% 0%,#000 30%,transparent 90%)}
+  .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:0 22px}
+
+  /* 滚动进度条 */
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--glow)}
+
+  /* 顶部导航 */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    background:rgba(7,9,13,.72);border-bottom:1px solid var(--line)}
+  .nav{max-width:1020px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;
+    justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.2px}
+  .logo{width:26px;height:26px;border-radius:8px;position:relative;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px var(--glow)}
+  .logo::after{content:"";position:absolute;inset:7px;border-radius:3px;
+    border:1.5px solid rgba(7,9,13,.85);border-top-color:transparent;border-right-color:transparent;
+    animation:spin 5s linear infinite}
+  .brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:18px;transition:.25s}
+  nav a:hover{color:var(--fg);text-shadow:0 0 14px var(--glow)}
+  nav a.active{color:var(--accent)}
+  @media(max-width:560px){nav a{margin-left:12px;font-size:12.5px}}
+
+  /* Hero */
+  .hero{padding:74px 0 40px;position:relative}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--accent2);
+    border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:rgba(37,224,200,.06);
+    letter-spacing:.3px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);
+    box-shadow:0 0 0 0 rgba(37,224,200,.7);animation:pulse 2s infinite}
+  h1{font-size:clamp(30px,5.2vw,52px);line-height:1.16;font-weight:700;margin:22px 0 16px;letter-spacing:-1px}
+  h1 .grad{background:linear-gradient(100deg,var(--accent) 10%,var(--accent2) 55%,var(--accent3));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(14px,1.6vw,17px);margin:0 0 30px;max-width:640px}
+  .sub b{color:var(--fg);font-weight:500}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:11px 22px;
+    border-radius:12px;text-decoration:none;font-size:14px;font-weight:500;transition:.25s;overflow:hidden}
+  .btn.primary{background:linear-gradient(120deg,var(--accent),#3d7df0);color:#fff;
+    box-shadow:0 8px 30px -8px var(--glow)}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px -8px var(--glow)}
+  .btn.ghost{border:1px solid var(--line);color:var(--fg);background:rgba(20,26,38,.5)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+  .meta{color:var(--muted);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+  .meta span{display:inline-flex;align-items:center;gap:6px}
+
+  /* 首屏演示图 + 扫描动画 */
+  .shot{margin:36px 0 8px;border-radius:16px;border:1px solid var(--line);overflow:hidden;position:relative;
+    background:#0b0f16;box-shadow:0 30px 90px -40px rgba(76,157,255,.5)}
+  .shot img{display:block;width:100%;height:auto;opacity:.92}
+  .shot .scan{position:absolute;left:0;right:0;top:0;height:42%;
+    background:linear-gradient(to bottom,transparent,rgba(76,157,255,.20),transparent);
+    animation:scan 3.4s ease-in-out infinite;pointer-events:none}
+  .shot .scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+    animation:scan 3.4s ease-in-out infinite;top:0;pointer-events:none;filter:blur(.3px)}
+  .shot .tag{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:11.5px;color:#cfe2ff;
+    background:rgba(7,9,13,.72);border:1px solid var(--line);border-radius:8px;padding:4px 10px;
+    backdrop-filter:blur(8px)}
+  .shot .corner{position:absolute;width:16px;height:16px;border:1.5px solid var(--accent2);opacity:.7}
+  .c1{top:10px;left:10px;border-right:0;border-bottom:0}
+  .c2{top:10px;right:10px;border-left:0;border-bottom:0}
+  .c3{bottom:10px;left:10px;border-right:0;border-top:0}
+  .c4{bottom:10px;right:10px;border-left:0;border-top:0}
+
+  /* 数字统计 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;
+    transition:.3s}
+  .stat:hover{border-color:rgba(76,157,255,.5);transform:translateY(-3px)}
+  .stat b{display:block;font-size:26px;font-weight:700;font-family:var(--mono);
+    background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat small{color:var(--muted);font-size:12px}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  h2{font-size:clamp(20px,2.6vw,28px);font-weight:700;margin:78px 0 8px;letter-spacing:-.4px}
+  h2 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:14.5px;margin:0 0 24px}
+
+  /* 四层动态流程 */
+  .flow{position:relative;display:grid;gap:12px;margin:6px 0 26px}
+  .layer{position:relative;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    transition:.35s;overflow:hidden}
+  .layer:hover{border-color:rgba(76,157,255,.55);transform:translateX(4px);
+    box-shadow:0 0 40px -14px var(--glow)}
+  .layer::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));opacity:.0;transition:.35s}
+  .layer:hover::before{opacity:1}
+  .layer .no{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);opacity:.9}
+  .layer h3{font-size:15px;font-weight:600;margin:0 0 3px}
+  .layer p{font-size:13px;color:var(--muted);margin:0}
+  .pulse{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;
+    background:var(--accent2);box-shadow:0 0 14px var(--accent2);opacity:0;
+    animation:flowDot 2.8s linear infinite}
+  .layer:nth-child(1) .pulse{animation-delay:.0s}
+  .layer:nth-child(2) .pulse{animation-delay:.7s}
+  .layer:nth-child(3) .pulse{animation-delay:1.4s}
+  .layer:nth-child(4) .pulse{animation-delay:2.1s}
+
+  /* 可交互演示 */
+  .demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:8px 0 8px}
+  @media(max-width:720px){.demo{grid-template-columns:1fr}}
+  .demo h4{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.6px;margin:0 0 10px;font-weight:500}
+  .scanbox{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0a0e14;min-height:180px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .scanbox img{width:100%;height:auto;display:block;opacity:.85}
+  .scanbox .beam{position:absolute;left:0;right:0;height:3px;top:0;
+    background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:0}
+  .scanbox.running .beam{opacity:1;animation:beam 1.1s linear infinite}
+  .scanbox .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:rgba(7,9,13,.45);color:#cfe2ff;font-size:13px;font-family:var(--mono);transition:.3s}
+  .scanbox.running .hint,.scanbox.done .hint{display:none}
+  .box{position:absolute;border:1.5px solid var(--accent2);border-radius:4px;opacity:0;transition:.35s;
+    box-shadow:0 0 16px rgba(37,224,200,.35)}
+  .box.on{opacity:1}
+  .box span{position:absolute;left:-1px;top:-20px;font-family:var(--mono);font-size:10.5px;
+    background:rgba(37,224,200,.92);color:#04120f;border-radius:4px;padding:1px 6px;white-space:nowrap}
+  .output{font-family:var(--mono);font-size:12.5px;line-height:1.9;min-height:180px;color:#c6d3e6}
+  .output .k{color:var(--accent)}
+  .output .t{color:var(--accent2)}
+  .output .m{color:var(--muted)}
+  .output .row{opacity:0;transform:translateY(6px);transition:.35s}
+  .output .row.on{opacity:1;transform:none}
+  .demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .mini{font-size:12.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(20,26,38,.6);color:var(--fg);cursor:pointer;font-family:var(--sans);transition:.25s}
+  .mini:hover{border-color:var(--accent);color:var(--accent)}
+  .mini:disabled{opacity:.4;cursor:default}
+
+  /* 卡片网格 */
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;
+    transition:.35s;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;
+    background:radial-gradient(220px 160px at var(--mx,50%) var(--my,0%),rgba(76,157,255,.14),transparent 70%);
+    opacity:0;transition:.3s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(76,157,255,.5)}
+  .card:hover::after{opacity:1}
+  .card .n{font-family:var(--mono);font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:.6px}
+  .card h3{font-size:15px;font-weight:600;margin:7px 0 6px}
+  .card p{font-size:13px;color:var(--muted);margin:0}
+
+  /* 路线时间轴 */
+  .timeline{position:relative;margin:18px 0 6px;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2),transparent)}
+  .tl{position:relative;padding:9px 0}
+  .tl::before{content:"";position:absolute;left:-23px;top:16px;width:11px;height:11px;border-radius:50%;
+    background:var(--bg);border:2px solid var(--accent);transition:.3s}
+  .tl.done::before{background:var(--accent2);border-color:var(--accent2);box-shadow:0 0 0 0 rgba(37,224,200,.5);
+    animation:pulse 2s infinite}
+  .tl b{font-weight:600}
+  .tl .note{color:var(--muted);font-size:13px}
+  .tl .pill{display:inline-block;font-size:11px;font-family:var(--mono);border-radius:999px;padding:2px 9px;
+    border:1px solid var(--line);color:var(--muted);margin-left:8px}
+  .tl .pill.live{color:var(--accent2);border-color:rgba(37,224,200,.5);background:rgba(37,224,200,.07)}
+  .warn{border-left:3px solid #d9a441;background:rgba(217,164,65,.08);padding:12px 16px;border-radius:0 12px 12px 0;
+    font-size:13.5px;margin:22px 0;color:#e5d6b0}
+  .warn b{color:#f0c674}
+
+  /* 页脚 */
+  footer{margin-top:80px;padding:26px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  footer a{color:var(--muted);text-decoration:none;transition:.2s}
   footer a:hover{color:var(--accent)}
-  @media (max-width:520px){h1{font-size:24px}.wrap{padding:0 16px}}
+  .footline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+
+  /* 滚动入场 */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}.reveal.d4{transition-delay:.32s}
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,224,200,.55)}70%{box-shadow:0 0 0 10px rgba(37,224,200,0)}100%{box-shadow:0 0 0 0 rgba(37,224,200,0)}}
+  @keyframes scan{0%{transform:translateY(-100%)}55%{transform:translateY(240%)}100%{transform:translateY(240%)}}
+  @keyframes beam{0%{top:0}50%{top:100%}100%{top:0}}
+  @keyframes flowDot{0%{opacity:0;left:-10px;top:50%}10%{opacity:1}90%{opacity:1}100%{opacity:0;left:100%;top:50%}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">unclutter<span>bot</span> · 收纳侠</div>
-    <nav>
+<div class="bgfx"></div>
+<div id="progress"></div>
+
+<header>
+  <div class="nav">
+    <div class="brand"><div class="logo"></div><span>unclutter</span>bot · 收纳侠</div>
+    <nav id="nav">
       <a href="#how">怎么工作</a>
+      <a href="#try">看它干活</a>
       <a href="#road">路线</a>
       <a href="#join">一起做</a>
-      <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a>
+      <a href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
-  </header>
-
-  <h1>家里乱了，不知道从哪下手？<br><em>先给你方案，再让机器人替你收。</em></h1>
-  <p class="sub">拍一段 20–60 秒的视频，认出每个东西，告诉你「今天做什么、要买什么」，然后由小机器人把它们归位。</p>
-
-  <div class="cta">
-    <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot">去 GitHub 看看</a>
-    <a class="btn ghost" href="#join">我想参与</a>
   </div>
+</header>
 
-  <img src="assets/unclutterbot-hero2.jpg" alt="拍下客厅，识别出书 / 玩具 / 遥控器 / 收纳箱，并标出位置" style="width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block;margin:0 0 8px">
-  <p style="color:var(--muted);font-size:13px;text-align:center;margin:0 0 34px">示意：拍一段视频 → 自动框出物件 → 给出整理建议</p>
+<main class="wrap">
+  <section class="hero">
+    <div class="badge reveal"><span class="dot"></span>全开源 · P0 物体检测已跑通</div>
+    <h1 class="reveal d1">家里乱了，<br>让<span class="grad">家自己收起来</span>。</h1>
+    <p class="sub reveal d2">拍一段 <b>20–60 秒的视频</b>，认出每个东西，告诉你 <b>「今天做什么、要买什么」</b>，然后由小机器人把它们归位。</p>
+    <div class="cta reveal d3">
+      <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">去 GitHub 看看 →</a>
+      <a class="btn ghost" href="#try">看它干活</a>
+    </div>
+    <div class="meta reveal d4">
+      <span>◆ 代码 MIT</span><span>◆ 硬件 CERN OHL</span><span>◆ 文档 CC-BY-SA</span><span>◆ 本地运行，不上传</span>
+    </div>
 
-  <h2 id="how">它怎么工作</h2>
-  <p class="lead">四层，从「看见」到「收好」。</p>
+    <div class="shot reveal d2">
+      <img src="assets/unclutterbot-hero2.jpg" alt="拍下客厅，识别出书 / 玩具 / 遥控器 / 收纳箱，并标出位置">
+      <div class="scan"></div><div class="scanline"></div>
+      <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+      <div class="tag">SCANNING · detecting objects…</div>
+    </div>
+    <p style="color:var(--muted);font-size:12.5px;text-align:center;margin:12px 0 0">示意：拍一段视频 → 自动框出物件 → 给出整理建议</p>
+
+    <div class="stats reveal">
+      <div class="stat"><b data-count="30">0</b><small>条用户故事</small></div>
+      <div class="stat"><b data-count="4">0</b><small>层系统架构</small></div>
+      <div class="stat"><b data-count="5">0</b><small>个开发阶段</small></div>
+      <div class="stat"><b data-count="100">0</b><small>% 开源</small></div>
+    </div>
+  </section>
+
+  <h2 id="how" class="reveal"><span class="grad">它怎么工作</span></h2>
+  <p class="lead reveal">四层，从「看见」到「收好」。</p>
+
   <div class="flow">
-    ① 感知 &nbsp; 机器人建图 + 手机拍视频 + 摄像头识别<br>
-    ② 空间 &nbsp; 房间地图 + 每个物体的位置 / 尺寸 / 类别<br>
-    ③ 决策 &nbsp; 大模型：整理方案 + 建议买什么<br>
-    ④ 执行 &nbsp; 机器人：移动 + 抓取 + 放置
-  </div>
-
-  <div class="grid" style="margin-top:16px">
-    <div class="card">
-      <div class="n">看得见</div>
-      <h3>机器人扫一遍，建出空间地图</h3>
-      <p>激光/深度相机建图，知道房间长什么样、东西大概在哪。</p>
+    <div class="layer reveal">
+      <div class="pulse"></div>
+      <div class="no">01</div>
+      <div><h3>感知</h3><p>机器人建图 + 手机拍视频 + 摄像头识别</p></div>
     </div>
-    <div class="card">
-      <div class="n">说得清</div>
-      <h3>手机补拍细节，认出是什么</h3>
-      <p>机器人够不到的地方，人拍一下；自动对到地图上。</p>
+    <div class="layer reveal d1">
+      <div class="pulse"></div>
+      <div class="no">02</div>
+      <div><h3>空间</h3><p>房间地图 + 每个物体的位置 / 尺寸 / 类别</p></div>
     </div>
-    <div class="card">
-      <div class="n">给方案</div>
-      <h3>分步骤告诉你做什么、买什么</h3>
-      <p>「不用买的」和「要买的」分开列，还能直接下单。</p>
+    <div class="layer reveal d2">
+      <div class="pulse"></div>
+      <div class="no">03</div>
+      <div><h3>决策</h3><p>大模型：整理方案 + 建议买什么</p></div>
     </div>
-    <div class="card">
-      <div class="n">有人收</div>
-      <h3>机器人真的把东西归位</h3>
-      <p>先教它一次，它记住；之后同类物品它自己收。</p>
+    <div class="layer reveal d3">
+      <div class="pulse"></div>
+      <div class="no">04</div>
+      <div><h3>执行</h3><p>机器人：移动 + 抓取 + 放置</p></div>
     </div>
   </div>
 
-  <h2 id="road">现在在哪一步</h2>
-  <p class="lead">说实话：最难的是「抓取」。我们先做「顾问」，再用它养「机器人」。</p>
-  <ol class="steps">
-    <li><b>P0 · 顾问</b>：拍视频 → 识别 → 出整理方案 <span style="color:var(--accent)">← 检测已能跑</span>
-      <a href="https://github.com/McKayDai-MKD/unclutterbot/tree/main/examples/01-detect" style="font-size:13px;color:var(--accent);margin-left:8px">看 demo</a></li>
-    <li>P1 · 融合：地图 + 手机拍摄自动对齐</li>
-    <li>P2 · 方案变「可执行动作」</li>
-    <li>P3 · 机器人移动 + 抓取 + 放置（先固定工位）</li>
-    <li>P4 · 全屋 / 日常自动整理</li>
-  </ol>
+  <section id="try">
+    <h2 class="reveal"><span class="grad">看它干活</span></h2>
+    <p class="lead reveal">点一下，模拟「扫描 → 识别 → 出方案」。</p>
+    <div class="demo reveal">
+      <div>
+        <h4>① 扫描</h4>
+        <div class="scanbox" id="scanbox">
+          <img src="assets/unclutterbot-hero2.jpg" alt="客厅示意">
+          <div class="beam"></div>
+          <div class="hint">▶ 点击开始扫描</div>
+        </div>
+      </div>
+      <div>
+        <h4>② 输出</h4>
+        <div class="output" id="output">
+          <div class="row m">等待扫描…</div>
+        </div>
+        <div class="demo-actions">
+          <button class="mini" id="btnScan">开始扫描</button>
+          <button class="mini" id="btnReset" disabled>重置</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <div class="warn">
-    <b>不做的承诺：</b>不吹「全自动、零学习成本」。<b>先要「人教机器」，不是「机器自己就会」。</b>
+  <h2 id="road" class="reveal"><span class="grad">现在在哪一步</span></h2>
+  <p class="lead reveal">说实话：最难的是「抓取」。我们先做「顾问」，再用它养「机器人」。</p>
+  <div class="timeline reveal">
+    <div class="tl done"><b>P0 · 顾问</b><span class="pill live">检测已能跑</span>
+      <div class="note">拍视频 → 识别 → 出整理方案 · <a href="https://github.com/McKayDai-MKD/unclutterbot/tree/main/examples/01-detect" style="color:var(--accent);text-decoration:none">看 demo</a></div></div>
+    <div class="tl"><b>P1 · 融合</b><span class="pill">计划中</span>
+      <div class="note">地图 + 手机拍摄自动对齐</div></div>
+    <div class="tl"><b>P2 · 方案变执行</b><span class="pill">计划中</span>
+      <div class="note">方案变「可执行动作」</div></div>
+    <div class="tl"><b>P3 · 机器人执行</b><span class="pill">计划中</span>
+      <div class="note">移动 + 抓取 + 放置（先固定工位）</div></div>
+    <div class="tl"><b>P4 · 日常</b><span class="pill">计划中</span>
+      <div class="note">全屋 / 多类物体 / 自动整理</div></div>
   </div>
 
-  <h2 id="join">一起做</h2>
-  <p class="lead">这个项目<b>全部开源</b>（代码 MIT / 硬件 CERN OHL / 文档 CC-BY-SA）。欢迎 fork、欢迎抄、欢迎改。</p>
+  <div class="warn reveal">
+    <b>不做的承诺：</b>不吹「全自动、零学习成本」。<b style="color:#f0c674">先要「人教机器」，不是「机器自己就会」。</b>
+  </div>
+
+  <h2 id="join" class="reveal"><span class="grad">一起做</span></h2>
+  <p class="lead reveal">这个项目<b>全部开源</b>（代码 MIT / 硬件 CERN OHL / 文档 CC-BY-SA）。欢迎 fork、欢迎抄、欢迎改。</p>
   <div class="grid">
-    <div class="card">
-      <div class="n">想动手</div>
-      <h3>做第一个 demo</h3>
-      <p>「拍视频 → 出方案」的软件，现在就能参与。</p>
-    </div>
-    <div class="card">
-      <div class="n">懂硬件</div>
-      <h3>机器人底盘 / 感知 / 抓取</h3>
-      <p>建图、抓取是最难也最值钱的部分。</p>
-    </div>
-    <div class="card">
-      <div class="n">懂整理</div>
-      <h3>把「收纳」讲清楚</h3>
-      <p>整理的方法，是这个系统的「知识库」。</p>
-    </div>
-    <div class="card">
-      <div class="n">只是想</div>
-      <h3>提个需求</h3>
-      <p>开 issue 说「我家最乱的是这里」，就是贡献。</p>
-    </div>
+    <div class="card reveal"><div class="n">01 想动手</div><h3>做第一个 demo</h3><p>「拍视频 → 出方案」的软件，现在就能参与。</p></div>
+    <div class="card reveal d1"><div class="n">02 懂硬件</div><h3>机器人底盘 / 感知 / 抓取</h3><p>建图、抓取是最难也最值钱的部分。</p></div>
+    <div class="card reveal d2"><div class="n">03 懂整理</div><h3>把「收纳」讲清楚</h3><p>整理的方法，是这个系统的「知识库」。</p></div>
+    <div class="card reveal d3"><div class="n">04 只是想</div><h3>提个需求</h3><p>开 issue 说「我家最乱的是这里」，就是贡献。</p></div>
   </div>
 
-  <div class="cta" style="margin-top:26px">
-    <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot/issues">开一个 issue</a>
-    <a class="btn ghost" href="https://github.com/McKayDai-MKD/unclutterbot">fork 仓库</a>
+  <div class="cta reveal" style="margin-top:26px">
+    <a class="btn primary" href="https://github.com/McKayDai-MKD/unclutterbot/issues" target="_blank" rel="noopener">开一个 issue</a>
+    <a class="btn ghost" href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">fork 仓库</a>
   </div>
 
   <footer>
-    <div>unclutterbot · 收纳侠 —— 全开源的家用收纳系统</div>
-    <div style="margin-top:8px">
-      <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a> ·
-      <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/ROADMAP.md">Roadmap</a> ·
-      <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/CONTRIBUTING.md">贡献指南</a> ·
-      <a href="https://unclutterbot.com">unclutterbot.com</a>
+    <div class="footline">
+      <div>unclutterbot · 收纳侠 —— 全开源的家用收纳系统</div>
+      <div>
+        <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a> ·
+        <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/ROADMAP.md">Roadmap</a> ·
+        <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/CONTRIBUTING.md">贡献指南</a> ·
+        <a href="https://unclutterbot.com">unclutterbot.com</a>
+      </div>
     </div>
   </footer>
-</div>
+</main>
+
+<script>
+(function(){
+  // 滚动进度条
+  var bar=document.getElementById('progress');
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max*100):0)+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+  // 滚动入场
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  // 数字滚动
+  var counted=false;
+  var io2=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting && !counted){ counted=true;
+        document.querySelectorAll('.stat b').forEach(function(b){
+          var target=+b.dataset.count, cur=0, step=Math.max(1,Math.round(target/30));
+          var timer=setInterval(function(){
+            cur+=step; if(cur>=target){cur=target; clearInterval(timer);}
+            b.textContent=cur;
+          },30);
+        });
+      }
+    });
+  },{threshold:.4});
+  var st=document.querySelector('.stats'); if(st) io2.observe(st);
+
+  // 卡片鼠标光斑
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('mousemove',function(ev){
+      var r=c.getBoundingClientRect();
+      c.style.setProperty('--mx',(ev.clientX-r.left)+'px');
+      c.style.setProperty('--my',(ev.clientY-r.top)+'px');
+    });
+  });
+
+  // 交互演示：扫描 -> 识别 -> 出方案
+  var box=document.getElementById('scanbox');
+  var out=document.getElementById('output');
+  var btn=document.getElementById('btnScan');
+  var reset=document.getElementById('btnReset');
+  var running=false;
+  var boxes=[];
+
+  function clearBoxes(){ boxes.forEach(function(b){ b.remove(); }); boxes=[]; }
+
+  function addBoxes(){
+    // 相对位置（%）覆盖图上几个物体
+    var spots=[
+      {x:18,y:30,w:16,h:22,label:'book ×2'},
+      {x:56,y:12,w:18,h:18,label:'plant ×2'},
+      {x:40,y:44,w:20,h:16,label:'cup'},
+      {x:70,y:40,w:18,h:20,label:'table'},
+      {x:10,y:58,w:22,h:20,label:'couch'}
+    ];
+    spots.forEach(function(s,i){
+      var d=document.createElement('div');
+      d.className='box';
+      d.style.left=s.x+'%'; d.style.top=s.y+'%'; d.style.width=s.w+'%'; d.style.height=s.h+'%';
+      d.innerHTML='<span>'+s.label+'</span>';
+      box.appendChild(d);
+      setTimeout(function(){ d.classList.add('on'); }, 260*i);
+      boxes.push(d);
+    });
+  }
+
+  var lines=[
+    {t:'scan', text:'<span class="k">$</span> detect living-room', delay:0},
+    {t:'out', text:'<span class="t">共 8 个物体，6 类</span>', delay:520},
+    {t:'out', text:'  potted plant <span class="m">×2</span>   book <span class="m">×2</span>', delay:700},
+    {t:'out', text:'  couch <span class="m">×1</span>        cup <span class="m">×1</span>', delay:860},
+    {t:'out', text:'  dining table <span class="m">×1</span>   vase <span class="m">×1</span>', delay:1020},
+    {t:'out', text:'<span class="k">→</span> 整理方案：', delay:1300},
+    {t:'out', text:'  · 书 → 书架（近 30 天没翻的）', delay:1460},
+    {t:'out', text:'  · 玩具 → 玩具箱', delay:1600},
+    {t:'out', text:'<span class="k">✔</span> 建议买：桌面收纳盒 33×22×18', delay:1780}
+  ];
+
+  function run(){
+    if(running) return; running=true; btn.disabled=true; reset.disabled=false;
+    clearBoxes(); out.innerHTML='';
+    box.classList.remove('done'); box.classList.add('running');
+    setTimeout(function(){ box.classList.remove('running'); box.classList.add('done'); addBoxes(); },1100);
+    lines.forEach(function(l){
+      setTimeout(function(){
+        var d=document.createElement('div');
+        d.className='row'+(l.t==='out'?'':' m'); d.innerHTML=l.text;
+        out.appendChild(d);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.classList.add('on'); }); });
+      }, 300+l.delay);
+    });
+  }
+  function doReset(){
+    running=false; btn.disabled=false; reset.disabled=true;
+    clearBoxes(); out.innerHTML='<div class="row m on">等待扫描…</div>';
+    box.classList.remove('running','done');
+  }
+  btn.addEventListener('click',run);
+  reset.addEventListener('click',doReset);
+  box.addEventListener('click',function(){ if(!running) run(); });
+})();
+</script>
 </body>
 </html>

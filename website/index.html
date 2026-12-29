@@ -204,6 +204,8 @@
     opacity:0;transform:translateY(8px);transition:.45s cubic-bezier(.2,.7,.2,1)}
   .plan.on{opacity:1;transform:none}
   .plan .pt{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--fg);margin:0 0 6px}
+  .plan .fig{display:block;width:100%;height:auto;margin:2px 0 8px;border-radius:9px;
+    background:rgba(8,12,18,.6);border:1px solid var(--line)}
   .plan .pt .idx{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-right:8px}
   .plan ol{margin:0;padding-left:18px}
   .plan li{font-size:12.5px;color:#c6d3e6;margin:3px 0}
@@ -580,7 +582,8 @@
         '<b>盆栽</b> → 窗边固定位置'
       ],
       buy:'🛒 后补：桌面收纳盒 33×22×18（放玩具/杂物）',
-      cost:'¥0 起步 · 买一次约 ¥39'
+      cost:'¥0 起步 · 买一次约 ¥39',
+      fig:'<svg class="fig" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="方案A示意">'+'<rect x="14" y="18" width="52" height="80" rx="4" fill="none" stroke="#4c9dff" stroke-width="1.4"/><line x1="14" y1="44" x2="66" y2="44" stroke="#4c9dff" stroke-width="1"/><line x1="14" y1="68" x2="66" y2="68" stroke="#4c9dff" stroke-width="1"/><rect x="24" y="28" width="10" height="14" fill="#4c9dff" opacity=".55"/><rect x="38" y="30" width="8" height="12" fill="#4c9dff" opacity=".4"/><rect x="24" y="50" width="12" height="16" fill="#4c9dff" opacity=".55"/><text x="40" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">书架</text>'+'<rect x="108" y="58" width="70" height="40" rx="4" fill="none" stroke="#25e0c8" stroke-width="1.4"/><circle cx="124" cy="70" r="6" fill="#25e0c8" opacity=".5"/><circle cx="146" cy="72" r="5" fill="#25e0c8" opacity=".35"/><rect x="126" y="78" width="16" height="10" fill="#25e0c8" opacity=".45"/><text x="143" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">玩具箱</text>'+'<rect x="196" y="46" width="40" height="30" rx="3" fill="none" stroke="#9d7bff" stroke-width="1.4"/><line x1="200" y1="60" x2="232" y2="60" stroke="#9d7bff" stroke-width="1"/><rect x="206" y="30" width="14" height="10" rx="2" fill="#9d7bff" opacity=".5"/><text x="216" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">抽屉</text>'+'<path d="M258 62 q6 -16 12 0" fill="none" stroke="#25e0c8" stroke-width="1.4"/><rect x="260" y="62" width="12" height="12" rx="2" fill="none" stroke="#25e0c8" stroke-width="1.2"/><text x="267" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">窗边</text>'+'</svg>'
     },
     {
       name:'方案 B · 按“动线”分（先不买）',
@@ -591,7 +594,8 @@
         '其余 → 先清走，过期再处理'
       ],
       buy:'🛒 先不买，等一周看还乱不乱',
-      cost:'¥0 · 纯整理'
+      cost:'¥0 · 纯整理',
+      fig:'<svg class="fig" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="方案B示意">'+'<rect x="26" y="40" width="110" height="46" rx="6" fill="none" stroke="#4c9dff" stroke-width="1.4"/><rect x="36" y="30" width="26" height="14" rx="2" fill="#4c9dff" opacity=".45"/><rect x="100" y="30" width="26" height="14" rx="2" fill="#4c9dff" opacity=".45"/><rect x="52" y="62" width="12" height="18" rx="2" fill="#25e0c8" opacity=".6"/><rect x="70" y="64" width="14" height="8" rx="2" fill="#9d7bff" opacity=".6"/><text x="81" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">沙发中只留 1 遥控 + 1 本书</text>'+'<rect x="166" y="58" width="34" height="28" rx="3" fill="none" stroke="#25e0c8" stroke-width="1.2"/><text x="183" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">沙发旁箱子</text>'+'<rect x="226" y="52" width="30" height="34" rx="3" fill="none" stroke="#4c9dff" stroke-width="1.2"/><line x1="226" y1="64" x2="256" y2="64" stroke="#4c9dff" stroke-width="1"/><text x="241" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">书架第二层</text>'+'</svg>'
     },
     {
       name:'方案 C · 按“孩子”分',
@@ -602,7 +606,8 @@
         '<b>花盆</b> → 门口，看天气移动'
       ],
       buy:'🛒 后补：儿童分格收纳盒 2 个（¥49/个）',
-      cost:'¥0 起步 · 买一次约 ¥98'
+      cost:'¥0 起步 · 买一次约 ¥98',
+      fig:'<svg class="fig" viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="方案C示意">'+'<rect x="14" y="52" width="62" height="42" rx="4" fill="none" stroke="#25e0c8" stroke-width="1.4"/><line x1="35" y1="52" x2="35" y2="94" stroke="#25e0c8" stroke-width="1"/><line x1="56" y1="52" x2="56" y2="94" stroke="#25e0c8" stroke-width="1"/><circle cx="25" cy="66" r="5" fill="#25e0c8" opacity=".5"/><circle cx="46" cy="68" r="4" fill="#25e0c8" opacity=".35"/><text x="45" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">矮柜+分格盒</text>'+'<rect x="104" y="44" width="52" height="50" rx="3" fill="none" stroke="#4c9dff" stroke-width="1.4"/><line x1="104" y1="62" x2="156" y2="62" stroke="#4c9dff" stroke-width="1"/><line x1="104" y1="80" x2="156" y2="80" stroke="#4c9dff" stroke-width="1"/><rect x="114" y="48" width="8" height="12" fill="#4c9dff" opacity=".5"/><text x="130" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">矮书架</text>'+'<rect x="188" y="58" width="38" height="26" rx="3" fill="none" stroke="#9d7bff" stroke-width="1.4"/><rect x="198" y="66" width="12" height="8" rx="2" fill="#9d7bff" opacity=".5"/><text x="207" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">床头小盒</text>'+'<path d="M250 62 q7 -14 14 0" fill="none" stroke="#25e0c8" stroke-width="1.4"/><path d="M250 62 h14 l-2 18 h-10 z" fill="none" stroke="#25e0c8" stroke-width="1.2"/><text x="257" y="112" font-size="10" fill="#8b95a7" text-anchor="middle">门口花盆</text>'+'</svg>'
     }
   ];
 
@@ -615,7 +620,7 @@
       d.className='plan';
       var steps=p.steps.map(function(s){ return '<li>'+s+'</li>'; }).join('');
       d.innerHTML='<p class="pt"><span class="idx">'+String.fromCharCode(65+i)+'</span>'+p.name+
-        '</p><ol>'+steps+'</ol>'+
+        '</p>'+(p.fig||'')+'<ol>'+steps+'</ol>'+
         '<p class="buy">'+p.buy+'</p>'+
         '<p class="buy free">'+p.cost+'</p>';
       host.appendChild(d);

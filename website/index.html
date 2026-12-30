@@ -6,19 +6,8 @@
 <title>unclutterbot · 收纳侠 —— 让家自己收起来</title>
 <meta name="description" content="拍一段视频，认出每个东西，给出整理方案，再让小机器人替你收。全开源的家用收纳系统。">
 <meta name="theme-color" content="#07090d">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-  :root{
-    --bg:#07090d; --bg2:#0b0f16; --fg:#e9edf5; --muted:#8b95a7;
-    --line:rgba(140,170,220,.16); --card:rgba(20,26,38,.66);
-    --accent:#4c9dff; --accent2:#25e0c8; --accent3:#9d7bff;
-    --glow:rgba(76,157,255,.35);
-    --mono:ui-monospace,Consolas,"SF Mono",monospace;
-    --sans:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
-       font-size:15px;line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
   /* 背景网格 + 光晕 */
   .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
   .bgfx::before{content:"";position:absolute;inset:-20%;
@@ -33,28 +22,6 @@
     mask-image:radial-gradient(80% 60% at 50% 0%,#000 30%,transparent 90%);
     -webkit-mask-image:radial-gradient(80% 60% at 50% 0%,#000 30%,transparent 90%)}
   .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:0 22px}
-
-  /* 滚动进度条 */
-  #progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--glow)}
-
-  /* 顶部导航 */
-  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    background:rgba(7,9,13,.72);border-bottom:1px solid var(--line)}
-  .nav{max-width:1020px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;
-    justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.2px}
-  .logo{width:26px;height:26px;border-radius:8px;position:relative;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px var(--glow)}
-  .logo::after{content:"";position:absolute;inset:7px;border-radius:3px;
-    border:1.5px solid rgba(7,9,13,.85);border-top-color:transparent;border-right-color:transparent;
-    animation:spin 5s linear infinite}
-  .brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:18px;transition:.25s}
-  nav a:hover{color:var(--fg);text-shadow:0 0 14px var(--glow)}
-  nav a.active{color:var(--accent)}
-  @media(max-width:560px){nav a{margin-left:12px;font-size:12.5px}}
 
   /* Hero */
   .hero{padding:74px 0 40px;position:relative}
@@ -312,12 +279,6 @@
     font-size:13.5px;margin:22px 0;color:#e5d6b0}
   .warn b{color:#f0c674}
 
-  /* 页脚 */
-  footer{margin-top:80px;padding:26px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-  footer a{color:var(--muted);text-decoration:none;transition:.2s}
-  footer a:hover{color:var(--accent)}
-  .footline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-
   /* 滚动入场 */
   .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
@@ -339,23 +300,10 @@
 <div class="bgfx"></div>
 <div id="progress"></div>
 
-<header>
-  <div class="nav">
-    <div class="brand"><div class="logo"></div><span>unclutter</span>bot · 收纳侠</div>
-    <nav id="nav">
-      <a href="#how">怎么工作</a>
-      <a href="#try">看它干活</a>
-      <a href="#robot">小机器人</a>
-      <a href="#swarm">多台协作</a>
-      <a href="#road">路线</a>
-      <a href="architecture.html">架构图</a>
-      <a href="#join">一起做</a>
-      <a href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">GitHub ↗</a>
-    </nav>
-  </div>
-</header>
+<div data-site-chrome></div>
 
-<main class="wrap">
+<div class="wrap">
+<main>
   <section class="hero">
     <div class="badge reveal"><span class="dot"></span>全开源 · P0 物体检测已跑通</div>
     <h1 class="reveal d1">家里乱了，<br>让<span class="grad">家自己收起来</span>。</h1>
@@ -608,18 +556,9 @@
     <a class="btn ghost" href="https://github.com/McKayDai-MKD/unclutterbot" target="_blank" rel="noopener">fork 仓库</a>
   </div>
 
-  <footer>
-    <div class="footline">
-      <div>unclutterbot · 收纳侠 —— 全开源的家用收纳系统</div>
-      <div>
-        <a href="https://github.com/McKayDai-MKD/unclutterbot">GitHub</a> ·
-        <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/ROADMAP.md">Roadmap</a> ·
-        <a href="https://github.com/McKayDai-MKD/unclutterbot/blob/main/CONTRIBUTING.md">贡献指南</a> ·
-        <a href="https://unclutterbot.com">unclutterbot.com</a>
-      </div>
-    </div>
-  </footer>
 </main>
+</div>
+<script src="assets/chrome.js"></script>
 
 <script>
 (function(){
@@ -654,6 +593,26 @@
     });
   },{threshold:.4});
   var st=document.querySelector('.stats'); if(st) io2.observe(st);
+
+  // 导航高亮：滚动到哪个区块，header 里对应的锚点就亮（保持 header DOM 两页一致）
+  // header 是 assets/chrome.js 在 DOMContentLoaded 时才注入的，这里先等它挂好再取链接。
+  var spyPairs=[], spyTargets=['how','try','robot','swarm','road','join'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  function spyUpdate(){
+    var best=null, bestTop=-Infinity;
+    spyTargets.forEach(function(t){ var y=t.getBoundingClientRect().top; if(y<=120 && y>bestTop){ best=t; bestTop=y; } });
+    spyPairs.forEach(function(pair){
+      pair[0].classList.toggle('active', !!best && pair[1]===best.id);
+    });
+  }
+  function spyInit(){
+    document.querySelectorAll('header nav a').forEach(function(a){
+      var m=(a.getAttribute('href')||'').match(/#([\w-]+)$/);
+      if(m && m[1]!=='try') spyPairs.push([a,m[1]]);
+    });
+    spyUpdate();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',spyInit); else spyInit();
+  addEventListener('scroll',spyUpdate,{passive:true});
 
   // 卡片鼠标光斑
   document.querySelectorAll('.card').forEach(function(c){

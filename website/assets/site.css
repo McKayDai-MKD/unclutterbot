@@ -1,0 +1,51 @@
+/* unclutterbot.com — 全站共用样式
+   所有页面共用同一套 header / footer，由 assets/chrome.js 注入。
+   这里是它们唯一的一份样式：改这里，全站一起变。 */
+
+:root{
+  --bg:#07090d; --bg2:#0b0f16; --fg:#e9edf5; --muted:#8b95a7;
+  --line:rgba(140,170,220,.16); --card:rgba(20,26,38,.66);
+  --accent:#4c9dff; --accent2:#25e0c8; --accent3:#9d7bff;
+  --glow:rgba(76,157,255,.35);
+  --mono:ui-monospace,Consolas,"SF Mono",monospace;
+  --sans:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);
+     font-size:15px;line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* 滚动进度条（首页与内页共用） */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--glow)}
+
+/* 顶部导航 */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(7,9,13,.72);border-bottom:1px solid var(--line)}
+header .nav{max-width:1020px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .brand{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.2px;
+  color:var(--fg);text-decoration:none;white-space:nowrap}
+header .logo{width:26px;height:26px;border-radius:8px;position:relative;flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px var(--glow)}
+header .logo::after{content:"";position:absolute;inset:7px;border-radius:3px;
+  border:1.5px solid rgba(7,9,13,.85);border-top-color:transparent;border-right-color:transparent;
+  animation:ub-spin 5s linear infinite}
+header .brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+header nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:18px;transition:.25s}
+header nav a:hover{color:var(--fg);text-shadow:0 0 14px var(--glow)}
+header nav a.active{color:var(--accent)}
+@media(max-width:560px){header nav a{margin-left:12px;font-size:12.5px}}
+
+@keyframes ub-spin{to{transform:rotate(360deg)}}
+
+/* 页脚 */
+footer{margin-top:80px;padding:26px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer a{color:var(--muted);text-decoration:none;transition:.2s}
+footer a:hover{color:var(--accent)}
+footer .footline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+
+@media (prefers-reduced-motion:reduce){
+  header .logo::after{animation:none}
+}

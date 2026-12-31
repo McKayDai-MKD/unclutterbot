@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://unclutterbot.com/sitemap.xml
+# LLM-friendly summary: https://unclutterbot.com/llms.txt

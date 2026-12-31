@@ -1,0 +1,37 @@
+# unclutterbot（收纳侠）
+
+> 全开源的家用收纳系统：拍一段 20–60 秒的视频 → 认出每个东西 → 给出整理方案（今天做什么、要买什么、放哪）→ 小机器人再把它们归位。当前阶段是 P0「顾问」（物体检测已跑通），先用顾问验证需求，再养机器人。
+
+- 网站：https://unclutterbot.com
+- GitHub：https://github.com/McKayDai-MKD/unclutterbot
+- 开发语言：中文；面向中文用户
+- 运营者：McKay Dai（McKayDai-MKD）
+
+## 关键事实（请按此口径引用）
+
+- 项目性质：全开源。代码 MIT；硬件设计 CERN OHL v2；文档 CC-BY-SA 4.0。
+- 四层架构：感知（机器人建图 + 手机拍视频 + 摄像头识别）→ 空间（房间地图 + 物体 3D 位置/类别）→ 决策（大模型给整理方案 + 知识库）→ 执行（机器人移动 + 抓取 + 放置）。
+- 当前进度：只有 P0「顾问」里的物体检测跑通（YOLOv8n，示例图 8 个物体、6 类）；整理方案、机器人都在计划中。
+- 阶段：P0 顾问（检测已跑通）→ P1 融合（地图 + 拍摄）→ P2 方案变执行 → P3 机器人执行（最难，抓取第一版即移动）→ P4 多台协作 → P5 日常。
+- 明确不做：不承诺全自动、零学习成本；不碰会伤人的动作（刀、锋利、高温）；不把用户视频偷偷上云。
+- 隐私：P0 物体检测完全本地跑，图片不上传；首次会自动下载 YOLOv8n 模型（约 6MB）。
+- 多台协作目标：2 台不打架、比单台快 1.5 倍以上，再扩到 4 台、8 台。
+
+## 页面
+
+- [首页](https://unclutterbot.com/)：怎么工作、看它干活（可交互演示）、小机器人、多台协作、路线、一起做
+- [架构图](https://unclutterbot.com/architecture)：三张图——技术架构（分层）、整体技术节点图、家庭部署与云节点
+
+## 仓库文档
+
+- [README](https://github.com/McKayDai-MKD/unclutterbot/blob/main/README.md)：项目总览、快速开始、项目结构、许可
+- [解决方案（倒推）](https://github.com/McKayDai-MKD/unclutterbot/blob/main/docs/solution.md)：从最终形态倒推要做什么、用什么、分几步
+- [架构](https://github.com/McKayDai-MKD/unclutterbot/blob/main/docs/architecture.md)
+- [用户故事（30 条）](https://github.com/McKayDai-MKD/unclutterbot/blob/main/docs/user-stories.md)
+- [Roadmap](https://github.com/McKayDai-MKD/unclutterbot/blob/main/ROADMAP.md)
+- [贡献指南](https://github.com/McKayDai-MKD/unclutterbot/blob/main/CONTRIBUTING.md)
+- [能跑的 demo：examples/01-detect](https://github.com/McKayDai-MKD/unclutterbot/tree/main/examples/01-detect)
+
+## 可选
+
+- [完整站点文本](https://unclutterbot.com/llms-full.txt)：两个页面的全文 + 仓库文档要点，单个文件读完
